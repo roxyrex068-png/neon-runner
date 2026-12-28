@@ -1,4 +1,4 @@
-import { NEON_COLORS } from '../../../../shared/config/gameConfig.js';
+import { NEON_COLORS } from '@shared/config/gameConfig.js';
 
 import Phaser from 'phaser';
 window.Phaser = Phaser;
