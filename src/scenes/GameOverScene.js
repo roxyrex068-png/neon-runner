@@ -58,11 +58,16 @@ export class GameOverScene extends Phaser.Scene {
             }
         .setOrigin(0.5));
         
-        // High score
-        const highScore = this.registry.get('highScore') || 0;
-        const newHighScore = this.score > highScore;
+        // High score - save to localStorage
+        const highScore = Utils.getHighScore('neon-runner');
+        let newHighScore = false;
+        if (this.score > highScore) {
+            Utils.setHighScore('neon-runner', this.score);
+            newHighScore = true;
+        }
+        const displayBest = Math.max(highScore, this.score);
         const highScoreText = this.add.text(
-            this.cameras.main.centerX, 300, `Best: ${Utils.formatScore(highScore)}`,
+            this.cameras.main.centerX, 300, `Best: ${Utils.formatScore(displayBest)}`,
             {
                 fontSize: '20px',
                 fill: NEON_COLORS.NEON_PINK,
