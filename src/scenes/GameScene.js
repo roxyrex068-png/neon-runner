@@ -22,6 +22,9 @@ export class GameScene extends Phaser.Scene {
     create() {
         this.soundManager = new SoundManager(this);
 
+        // Create cursor keys reference once
+        this.cursors = this.input.keyboard.createCursorKeys();
+
         // Background
         this.add.rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, NEON_COLORS.NEON_PURPLE)
             .setOrigin(0).setAlpha(0.15);
@@ -57,9 +60,12 @@ export class GameScene extends Phaser.Scene {
             { fontSize: '16px', fill: NEON_COLORS.NEON_YELLOW, fontFamily: 'Arial, sans-serif' }
         ).setOrigin(0.5);
 
-        this.time.delayedEvent(3000, () => {
-            this.tweens.add({ targets: instruction, alpha: 0, duration: 1000,
-                onComplete: () => instruction.destroy() });
+        this.time.addEvent({
+            delay: 3000,
+            callback: () => {
+                this.tweens.add({ targets: instruction, alpha: 0, duration: 1000,
+                    onComplete: () => instruction.destroy() });
+            }
         });
     }
 
@@ -103,9 +109,12 @@ export class GameScene extends Phaser.Scene {
         if (this.score > highScore) {
             this.registry.set('highScore', this.score);
         }
-        this.time.delayedEvent(300, () => {
-            this.soundManager.playGameOverSound();
-            this.scene.start('GameOverScene', { score: this.score });
+        this.time.addEvent({
+            delay: 300,
+            callback: () => {
+                this.soundManager.playGameOverSound();
+                this.scene.start('GameOverScene', { score: this.score });
+            }
         });
     }
 
@@ -129,8 +138,7 @@ export class GameScene extends Phaser.Scene {
         if (!this.gameActive) return;
         this.updateScore();
 
-        const cursors = this.input.keyboard.createCursorKeys();
-        if ((cursors.space.isDown || cursors.up.isDown) && this.player.body.touching.down) {
+        if ((this.cursors.space.isDown || this.cursors.up.isDown) && this.player.body.touching.down) {
             this.player.setVelocityY(this.jumpHeight);
             this.soundManager.playJumpSound();
         }
