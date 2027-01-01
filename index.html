@@ -44,6 +44,17 @@
             color: #ff00ff;
             font-size: 24px;
             text-align: center;
+            z-index: 9999;
+        }
+        
+        .loading.hidden {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+        }
+        
+        #game-container canvas {
+            z-index: 1;
         }
         
         .controls {
@@ -70,6 +81,6 @@
             <div>Desktop: SPACE to jump | Mobile: TAP to jump</div>
         </div>
     </div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="./src/main.js"></script>
 </body>
 </html>

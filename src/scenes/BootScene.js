@@ -26,7 +26,11 @@ export class BootScene extends Phaser.Scene {
     create() {
         // Hide the loading overlay
         const loadingEl = document.querySelector('.loading');
-        if (loadingEl) loadingEl.style.display = 'none';
+        if (loadingEl) {
+            loadingEl.style.display = 'none';
+            loadingEl.style.visibility = 'hidden';
+            loadingEl.style.opacity = '0';
+        }
 
         // Initialize game settings
         this.registry.set('volume', 1.0);
