@@ -18,9 +18,18 @@ export class BootScene extends Phaser.Scene {
         ctx.arc(2, 2, 2, 0, Math.PI * 2);
         ctx.fill();
         this.textures.addCanvas('neon-particle', particleCanvas);
-        
-        // Load sounds
-        this.load.audio = (key, path) => { return; };
+
+        // Create square particle for blockier effects
+        const squareCanvas = document.createElement('canvas');
+        squareCanvas.width = 8;
+        squareCanvas.height = 8;
+        const sqCtx = squareCanvas.getContext('2d');
+        sqCtx.fillStyle = '#ffffff';
+        sqCtx.fillRect(0, 0, 8, 8);
+        this.textures.addCanvas('square-particle', squareCanvas);
+
+        // Font is preloaded in index.html via <link rel="preload">
+        // No need to wait here - fallback fonts will work
     }
 
     create() {
@@ -29,19 +38,14 @@ export class BootScene extends Phaser.Scene {
         if (loadingEl) {
             loadingEl.style.display = 'none';
             loadingEl.style.visibility = 'hidden';
-            loadingEl.style.opacity = '0';
         }
 
-        // Initialize game settings
+        // Initialize global settings
         this.registry.set('volume', 1.0);
-        this.registry.set('score', 0);
-        this.registry.set('highScore', 0);
+        this.registry.set('muted', false);
+        this.registry.set('difficulty', 2);
 
-        // Focus canvas for keyboard input
-        const canvas = this.game.canvas;
-        if (canvas) canvas.focus();
-
-        // Start the menu scene
+        // Start MenuScene
         this.scene.start('MenuScene');
     }
 }
