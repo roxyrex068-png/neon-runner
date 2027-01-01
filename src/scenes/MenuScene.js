@@ -9,9 +9,15 @@ export class MenuScene extends Phaser.Scene {
         super({ key: 'MenuScene' });
     }
 
+    init() {
+        console.log('[MenuScene] init() called');
+    }
+
     create() {
         console.log('[MenuScene] create() called');
         this.createCalled = true;
+        console.log('[MenuScene] cameras.main:', this.cameras.main);
+        console.log('[MenuScene] cameras.main.width/height:', this.cameras.main.width, this.cameras.main.height);
         this.soundManager = new SoundManager(this);
         
         // Deep background

@@ -46,11 +46,9 @@ export class BootScene extends Phaser.Scene {
         this.registry.set('muted', false);
         this.registry.set('difficulty', 2);
 
-        // Start MenuScene with callback
+        // Start MenuScene - try without callback first
         console.log('[BootScene] Starting MenuScene...');
-        this.scene.start('MenuScene', {}, (err) => {
-            if (err) console.error('[BootScene] MenuScene start error:', err);
-            else console.log('[BootScene] MenuScene started successfully');
-        });
+        this.scene.start('MenuScene');
+        console.log('[BootScene] scene.start() returned');
     }
 }
