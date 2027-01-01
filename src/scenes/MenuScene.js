@@ -10,6 +10,8 @@ export class MenuScene extends Phaser.Scene {
     }
 
     create() {
+        console.log('[MenuScene] create() called');
+        this.createCalled = true;
         this.soundManager = new SoundManager(this);
         
         // Deep background

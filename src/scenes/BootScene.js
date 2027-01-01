@@ -33,6 +33,7 @@ export class BootScene extends Phaser.Scene {
     }
 
     create() {
+        console.log('[BootScene] create() called');
         // Hide the loading overlay
         const loadingEl = document.querySelector('.loading');
         if (loadingEl) {
@@ -45,7 +46,11 @@ export class BootScene extends Phaser.Scene {
         this.registry.set('muted', false);
         this.registry.set('difficulty', 2);
 
-        // Start MenuScene
-        this.scene.start('MenuScene');
+        // Start MenuScene with callback
+        console.log('[BootScene] Starting MenuScene...');
+        this.scene.start('MenuScene', {}, (err) => {
+            if (err) console.error('[BootScene] MenuScene start error:', err);
+            else console.log('[BootScene] MenuScene started successfully');
+        });
     }
 }
