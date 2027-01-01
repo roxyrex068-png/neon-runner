@@ -43,9 +43,8 @@ class Game {
 window.addEventListener('load', () => {
     const gameInstance = new Game();
     
-    if (window.location.search.includes('test')) {
-        window.__game = gameInstance;
-        window.__phaserGame = gameInstance.game;
-        console.log('[TEST] Game instance exposed via window.__game');
-    }
+    // Always expose for testing (remove ?test requirement)
+    window.__game = gameInstance;
+    window.__phaserGame = gameInstance.game;
+    console.log('[TEST] Game instance exposed via window.__game');
 });
