@@ -11,7 +11,10 @@ export class GameScene extends Phaser.Scene {
 
     init() {
         this.score = 0;
-        this.gameSpeed = 150;
+        // Difficulty: 1=Easy, 2=Normal, 3=Hard (set in SettingsScene)
+        const difficulty = this.registry.get('difficulty') || 2;
+        this.gameSpeed = [150, 110, 190][difficulty - 1] || 150;
+        this.speedRamp = [10, 5, 20][difficulty - 1] || 10;
         this.jumpHeight = -300;
         this.obstacles = null;
         this.player = null;
@@ -76,15 +79,17 @@ export class GameScene extends Phaser.Scene {
     togglePause() {
         if (this.gameOver) return;
         this.paused = !this.paused;
-        
+
         if (this.paused) {
+            this.physics.pause();
             this.pauseText = this.add.text(
                 this.cameras.main.centerX,
                 this.cameras.main.centerY,
                 'PAUSED\nPress ESC to resume',
                 { fontSize: '24px', fill: NEON_COLORS.NEON_YELLOW, fontFamily: 'Arial, sans-serif', align: 'center', stroke: '#000000', strokeThickness: 2 }
-            ).setOrigin(0.5);
+            ).setOrigin(0.5).setDepth(101);
         } else {
+            this.physics.resume();
             if (this.pauseText) this.pauseText.destroy();
         }
     }
@@ -100,10 +105,11 @@ export class GameScene extends Phaser.Scene {
             this.time.addEvent({
                 delay: 100, loop: true,
                 callback: () => {
+                    if (this.paused) return;
                     this.score += Math.floor(this.gameSpeed / 100);
                     this.updateScore();
                     if (this.score > 0 && this.score % 500 === 0 && this.gameSpeed < 400) {
-                        this.gameSpeed += 10;
+                        this.gameSpeed += this.speedRamp;
                     }
                 },
                 callbackScope: this
