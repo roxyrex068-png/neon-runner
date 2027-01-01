@@ -17,6 +17,7 @@ export class GameScene extends Phaser.Scene {
         this.player = null;
         this.ground = null;
         this.gameActive = false;
+        this.paused = false;
     }
 
     create() {
@@ -48,8 +49,11 @@ export class GameScene extends Phaser.Scene {
         this.physics.add.collider(this.player, this.obstacles, this.gameOver, null, this);
 
         // Start game signal (once)
-        this.input.keyboard.once('keydown-SPACE', this.startGame, this);
-        this.input.once('pointerdown', this.startGame, this);
+        this.input.keyboard.on('keydown-SPACE', this.startGame, this);
+        this.input.on('pointerdown', this.startGame, this);
+
+        // Pause menu (ESC)
+        this.input.keyboard.on('keydown-ESC', this.togglePause, this);
 
         // UI
         this.createUI();
@@ -67,6 +71,22 @@ export class GameScene extends Phaser.Scene {
                     onComplete: () => instruction.destroy() });
             }
         });
+    }
+
+    togglePause() {
+        if (this.gameOver) return;
+        this.paused = !this.paused;
+        
+        if (this.paused) {
+            this.pauseText = this.add.text(
+                this.cameras.main.centerX,
+                this.cameras.main.centerY,
+                'PAUSED\nPress ESC to resume',
+                { fontSize: '24px', fill: NEON_COLORS.NEON_YELLOW, fontFamily: 'Arial, sans-serif', align: 'center', stroke: '#000000', strokeThickness: 2 }
+            ).setOrigin(0.5);
+        } else {
+            if (this.pauseText) this.pauseText.destroy();
+        }
     }
 
     startGame() {
@@ -104,7 +124,9 @@ export class GameScene extends Phaser.Scene {
     }
 
     gameOver() {
+        this.cameras.main.shake(300, 0.03);
         Utils.flashScreen(this, NEON_COLORS.NEON_RED, 0.5, 200);
+        this.createExplosionParticles(this.player.x, this.player.y);
         const highScore = this.registry.get('highScore') || 0;
         if (this.score > highScore) {
             this.registry.set('highScore', this.score);
@@ -116,6 +138,20 @@ export class GameScene extends Phaser.Scene {
                 this.scene.start('GameOverScene', { score: this.score });
             }
         });
+    }
+
+    createExplosionParticles(x, y) {
+        const particles = this.add.particles(x, y, {
+            lifespan: 500,
+            quantity: 20,
+            color: NEON_COLORS.NEON_GREEN,
+            alpha: { start: 1, end: 0 },
+            scale: { start: 0.5, end: 0 },
+            speed: { min: 50, max: 200 },
+            angle: { min: 0, max: 360 },
+            blendMode: 'ADD'
+        });
+        this.time.addEvent({ delay: 500, callback: () => particles.destroy() });
     }
 
     createUI() {
@@ -135,7 +171,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     update(time, delta) {
-        if (!this.gameActive) return;
+        if (!this.gameActive || this.paused) return;
         this.updateScore();
 
         if ((this.cursors.space.isDown || this.cursors.up.isDown) && this.player.body.touching.down) {
