@@ -18,54 +18,86 @@ export class MenuScene extends Phaser.Scene {
         this.createCalled = true;
         console.log('[MenuScene] cameras.main:', this.cameras.main);
         console.log('[MenuScene] cameras.main.width/height:', this.cameras.main.width, this.cameras.main.height);
-        this.soundManager = new SoundManager(this);
+        try {
+            this.soundManager = new SoundManager(this);
+            console.log('[MenuScene] SoundManager created');
+        } catch (e) {
+            console.error('[MenuScene] SoundManager error:', e);
+            throw e;
+        }
+        console.log('[MenuScene] After SoundManager');
         
         // Deep background
-        this.add.rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, 0x030308).setOrigin(0);
+        try {
+            this.add.rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, 0x030308).setOrigin(0);
+            console.log('[MenuScene] Background rect added');
+        } catch (e) {
+            console.error('[MenuScene] Background error:', e);
+            throw e;
+        }
         
         // Animated neon grid background
-        this.gridGraphics = this.add.graphics();
-        this.gridOffset = 0;
-        this.time.addEvent({ delay: 50, loop: true, callback: this.drawAnimatedGrid, callbackScope: this });
+        try {
+            this.gridGraphics = this.add.graphics();
+            this.gridOffset = 0;
+            this.time.addEvent({ delay: 50, loop: true, callback: this.drawAnimatedGrid, callbackScope: this });
+            console.log('[MenuScene] Grid setup done');
+        } catch (e) {
+            console.error('[MenuScene] Grid error:', e);
+            throw e;
+        }
         
         // Parallax city silhouettes
-        this.cityLayers = [];
-        for (let i = 0; i < 3; i++) {
-            const g = this.add.graphics();
-            const color = [NEON_COLORS.NEON_PURPLE, NEON_COLORS.NEON_BLUE, NEON_COLORS.NEON_CYAN][i];
-            const alpha = 0.2 - i * 0.05;
-            g.fillStyle(color, alpha);
-            for (let b = 0; b < 10; b++) {
-                const x = b * 120 + i * 20;
-                const h = 180 + Math.sin(b + i) * 60;
-                g.fillRect(x, this.cameras.main.height - 40 - h, 90, h);
-                // Windows
-                g.fillStyle(NEON_COLORS.NEON_PINK, alpha * 2);
-                for (let wx = 0; wx < 90; wx += 18) {
-                    for (let wy = 0; wy < h; wy += 25) {
-                        if (Math.random() > 0.4) g.fillRect(x + wx + 4, this.cameras.main.height - 40 - h + wy + 4, 10, 12);
-                    }
-                }
+        try {
+            this.cityLayers = [];
+            console.log('[MenuScene] City layers init');
+            for (let i = 0; i < 3; i++) {
+                const g = this.add.graphics();
+                const color = [NEON_COLORS.NEON_PURPLE, NEON_COLORS.NEON_BLUE, NEON_COLORS.NEON_CYAN][i];
+                const alpha = 0.2 - i * 0.05;
                 g.fillStyle(color, alpha);
+                for (let b = 0; b < 10; b++) {
+                    const x = b * 120 + i * 20;
+                    const h = 180 + Math.sin(b + i) * 60;
+                    g.fillRect(x, this.cameras.main.height - 40 - h, 90, h);
+                    // Windows
+                    g.fillStyle(NEON_COLORS.NEON_PINK, alpha * 2);
+                    for (let wx = 0; wx < 90; wx += 18) {
+                        for (let wy = 0; wy < h; wy += 25) {
+                            if (Math.random() > 0.4) g.fillRect(x + wx + 4, this.cameras.main.height - 40 - h + wy + 4, 10, 12);
+                        }
+                    }
+                    g.fillStyle(color, alpha);
+                }
+                this.cityLayers.push({ graphics: g, speed: 0.1 + i * 0.1 });
             }
-            this.cityLayers.push({ graphics: g, speed: 0.1 + i * 0.1 });
+            console.log('[MenuScene] City layers done');
+        } catch (e) {
+            console.error('[MenuScene] City layers error:', e);
+            throw e;
         }
         
         // Floating neon particles
-        this.bgParticles = this.add.particles(0, 0, {
-            x: { min: 0, max: this.cameras.main.width },
-            y: { min: 0, max: this.cameras.main.height },
-            lifespan: 10000,
-            quantity: 1,
-            frequency: 400,
-            color: [NEON_COLORS.NEON_CYAN, NEON_COLORS.NEON_PINK, NEON_COLORS.NEON_BLUE, NEON_COLORS.NEON_PURPLE],
-            alpha: { start: 0.15, end: 0 },
-            scale: { start: 0.3, end: 0 },
-            speedX: { min: -15, max: 15 },
-            speedY: { min: -10, max: 10 },
-            blendMode: 'ADD'
-        });
-        this.bgParticles.setDepth(1);
+        try {
+            this.bgParticles = this.add.particles(0, 0, {
+                x: { min: 0, max: this.cameras.main.width },
+                y: { min: 0, max: this.cameras.main.height },
+                lifespan: 10000,
+                quantity: 1,
+                frequency: 400,
+                color: [NEON_COLORS.NEON_CYAN, NEON_COLORS.NEON_PINK, NEON_COLORS.NEON_BLUE, NEON_COLORS.NEON_PURPLE],
+                alpha: { start: 0.15, end: 0 },
+                scale: { start: 0.3, end: 0 },
+                speedX: { min: -15, max: 15 },
+                speedY: { min: -10, max: 10 },
+                blendMode: 'ADD'
+            });
+            this.bgParticles.setDepth(1);
+            console.log('[MenuScene] Particles done');
+        } catch (e) {
+            console.error('[MenuScene] Particles error:', e);
+            throw e;
+        }
 
         // Title with neon glow effect
         const titleContainer = this.add.container(this.cameras.main.centerX, 140);
