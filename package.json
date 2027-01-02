@@ -20,6 +20,7 @@
   "author": "Claude Code",
   "license": "ISC",
   "dependencies": {
+    "canvas": "^3.2.5",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

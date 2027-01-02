@@ -10,83 +10,116 @@ export class SettingsScene extends Phaser.Scene {
     }
 
     create() {
-        // Background matching menu
-        this.add.rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, 0x030308).setOrigin(0);
+        // Apply safe area handling
+        const safeInsets = Utils.getSafeAreaInsets();
+        this.safeTop = safeInsets.top;
+        this.safeBottom = safeInsets.bottom;
+        this.safeLeft = safeInsets.left;
+        this.safeRight = safeInsets.right;
+
+        // Background with gradient (matching menu)
+        const bg = this.add.graphics();
+        bg.fillGradientStyle(0x030308, 0x050510, 0x0a0a1a, 0x050510, 1);
+        bg.fillRect(0, 0, this.cameras.main.width, this.cameras.main.height);
         this.gridGraphics = this.add.graphics();
         this.gridOffset = 0;
         this.time.addEvent({ delay: 50, loop: true, callback: this.drawGrid, callbackScope: this });
 
-        // Back button
-        const backBtn = Utils.createButton(this, 60, 50, '← BACK', () => {
+        // Back button - using glow button
+        const backBtn = Utils.createGlowButton(this, 60 + this.safeLeft, 50 + this.safeTop, '← BACK', () => {
+            Utils.hapticFeedback('light');
             this.scene.start('MenuScene');
         }, {
             fontSize: '20px',
-            backgroundColor: NEON_COLORS.NEON_BLUE,
             fill: '#000000',
-            stroke: NEON_COLORS.NEON_CYAN,
+            backgroundColor: NEON_COLORS.NEON_BLUE,
+            glowColor: NEON_COLORS.NEON_BLUE,
+            strokeColor: NEON_COLORS.NEON_CYAN,
             strokeThickness: 2,
-            hoverColor: NEON_COLORS.NEON_CYAN,
             padding: { left: 16, right: 16, top: 8, bottom: 8 }
         });
         backBtn.setOrigin(0, 0.5);
 
-        // Title
-        this.add.text(this.cameras.main.centerX, 100, 'SETTINGS', {
+        // Title with neon glow
+        const titleY = 100 + this.safeTop;
+        Utils.createNeonText(this, this.cameras.main.centerX, titleY, 'SETTINGS', {
             fontSize: '48px',
-            fill: NEON_COLORS.NEON_CYAN,
             fontFamily: 'Orbitron, Arial Black, sans-serif',
-            stroke: '#000000',
+            fillColor: NEON_COLORS.NEON_CYAN,
+            glowColor: NEON_COLORS.NEON_CYAN,
+            glowSize: 12,
+            strokeColor: '#000000',
             strokeThickness: 3
         }).setOrigin(0.5);
 
         // --- Sound Volume ---
-        this.add.text(this.cameras.main.centerX, 190, 'SOUND VOLUME', {
+        const volumeLabelY = 190 + this.safeTop;
+        Utils.createNeonText(this, this.cameras.main.centerX, volumeLabelY, 'SOUND VOLUME', {
             fontSize: '24px',
-            fill: NEON_COLORS.NEON_YELLOW,
-            fontFamily: 'Orbitron, Arial, sans-serif'
+            fontFamily: 'Orbitron, Arial, sans-serif',
+            fillColor: NEON_COLORS.NEON_YELLOW,
+            glowColor: NEON_COLORS.NEON_YELLOW,
+            glowSize: 6,
+            strokeColor: '#000000',
+            strokeThickness: 2
         }).setOrigin(0.5);
 
         const volume = Utils.getSetting('neon-runner', 'volume', GAME_SETTINGS.DEFAULT_VOLUME);
         this.createVolumeSlider(volume);
 
         // --- Difficulty ---
-        this.add.text(this.cameras.main.centerX, 300, 'DIFFICULTY', {
+        const diffLabelY = 300 + this.safeTop;
+        Utils.createNeonText(this, this.cameras.main.centerX, diffLabelY, 'DIFFICULTY', {
             fontSize: '24px',
-            fill: NEON_COLORS.NEON_YELLOW,
-            fontFamily: 'Orbitron, Arial, sans-serif'
+            fontFamily: 'Orbitron, Arial, sans-serif',
+            fillColor: NEON_COLORS.NEON_YELLOW,
+            glowColor: NEON_COLORS.NEON_YELLOW,
+            glowSize: 6,
+            strokeColor: '#000000',
+            strokeThickness: 2
         }).setOrigin(0.5);
 
         const difficulty = Utils.getSetting('neon-runner', 'difficulty', 2) || 2;
         this.createDifficultyButtons(difficulty);
 
         // --- Mute Toggle ---
-        this.add.text(this.cameras.main.centerX, 420, 'MUTE ALL SOUNDS', {
+        const muteLabelY = 420 + this.safeTop;
+        Utils.createNeonText(this, this.cameras.main.centerX, muteLabelY, 'MUTE ALL SOUNDS', {
             fontSize: '24px',
-            fill: NEON_COLORS.NEON_YELLOW,
-            fontFamily: 'Orbitron, Arial, sans-serif'
+            fontFamily: 'Orbitron, Arial, sans-serif',
+            fillColor: NEON_COLORS.NEON_YELLOW,
+            glowColor: NEON_COLORS.NEON_YELLOW,
+            glowSize: 6,
+            strokeColor: '#000000',
+            strokeThickness: 2
         }).setOrigin(0.5);
 
         const muted = Utils.getSetting('neon-runner', 'muted', false);
         this.createMuteToggle(muted);
 
         // --- Reset High Score ---
-        Utils.createButton(this, this.cameras.main.centerX, 520, 'RESET HIGH SCORE', () => {
+        const resetBtnY = 520 + this.safeTop;
+        Utils.createGlowButton(this, this.cameras.main.centerX, resetBtnY, 'RESET HIGH SCORE', () => {
+            Utils.hapticFeedback('medium');
             Utils.setHighScore('neon-runner', 0);
             this.scene.restart();
         }, {
             fontSize: '20px',
-            backgroundColor: NEON_COLORS.NEON_RED,
             fill: '#ffffff',
-            stroke: NEON_COLORS.NEON_PINK,
+            backgroundColor: NEON_COLORS.NEON_RED,
+            glowColor: NEON_COLORS.NEON_RED,
+            strokeColor: NEON_COLORS.NEON_PINK,
             strokeThickness: 2,
-            hoverColor: NEON_COLORS.NEON_PINK,
             padding: { left: 24, right: 24, top: 10, bottom: 10 }
         }).setOrigin(0.5);
 
         // Version
-        this.add.text(this.cameras.main.width - 20, this.cameras.main.height - 20, 'v1.0', {
+        this.add.text(this.cameras.main.width - 20 - this.safeRight, this.cameras.main.height - 20 - this.safeBottom, 'v1.0', {
             fontSize: '12px', fill: NEON_COLORS.NEON_CYAN, fontFamily: 'Orbitron, Arial, sans-serif'
         }).setOrigin(1, 1).setAlpha(0.4);
+
+        // Notify parent that Phaser is ready (for loading screen)
+        window.parent.postMessage('phaser-ready', '*');
     }
 
     drawGrid() {
@@ -150,11 +183,17 @@ export class SettingsScene extends Phaser.Scene {
         this.draggingVolume = true;
         const pct = Phaser.Math.Clamp((pointer.x - (sliderX - sliderW / 2)) / sliderW, 0, 1);
         this.setVolume(pct, sliderX, sliderY, sliderW);
+        // Haptic on volume change (throttled)
+        if (!this.lastVolumeHaptic || this.time.now - this.lastVolumeHaptic > 100) {
+            Utils.hapticFeedback('light');
+            this.lastVolumeHaptic = this.time.now;
+        }
     }
 
     adjustVolume(delta, sliderX, sliderY, sliderW) {
         const current = Utils.getSetting('neon-runner', 'volume', GAME_SETTINGS.DEFAULT_VOLUME);
         this.setVolume(Phaser.Math.Clamp(current + delta, 0, 1), sliderX, sliderY, sliderW);
+        Utils.hapticFeedback('light');
     }
 
     setVolume(volume, sliderX, sliderY, sliderW) {
@@ -242,6 +281,7 @@ export class SettingsScene extends Phaser.Scene {
     selectDifficulty(key) {
         Utils.setSetting('neon-runner', 'difficulty', key);
         this.registry.set('difficulty', key);
+        Utils.hapticFeedback('medium');
         
         // Update visual selection
         this.difficultyButtons.forEach(diff => {
@@ -295,7 +335,8 @@ export class SettingsScene extends Phaser.Scene {
     toggleMute(muted) {
         Utils.setSetting('neon-runner', 'muted', muted);
         this.registry.set('muted', muted);
-        this.drawMuteTrack(muted, this.cameras.main.centerX, 470, 120, 50);
+        Utils.hapticFeedback('medium');
+        this.drawMuteTrack(muted, this.cameras.main.centerX, 470 + this.safeTop, 120, 50);
         this.muteHandle.x = muted ? this.cameras.main.centerX + 60 - 20 : this.cameras.main.centerX - 60 + 20;
         this.muteHandle.setFillStyle(muted ? NEON_COLORS.NEON_RED : NEON_COLORS.NEON_GREEN);
         this.muteHandle.setStrokeStyle(3, muted ? NEON_COLORS.NEON_PINK : NEON_COLORS.NEON_CYAN);
