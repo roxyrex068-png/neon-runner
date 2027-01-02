@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>White Texture Test</title>
+    <style>
+        body { margin: 0; background: #111; font-family: monospace; color: #0f0; }
+        canvas { border: 1px solid #333; display: block; margin: 20px auto; }
+        #log { background: #000; padding: 10px; height: 300px; overflow: auto; border-top: 1px solid #333; }
+    </style>
+</head>
+<body>
+    <h2 style="text-align:center;color:#0f0">White Texture Direct Test</h2>
+    <canvas id="test-canvas" width="400" height="400"></canvas>
+    <div id="log"></div>
+    <script type="module">
+        import Phaser from 'phaser';
+        window.Phaser = Phaser;
+        
+        function log(msg) {
+            const el = document.getElementById('log');
+            const time = new Date().toISOString().substr(11, 12);
+            el.textContent += `[${time}] ${msg}\n`;
+            el.scrollTop = el.scrollHeight;
+            console.log(msg);
+        }
+        
+        const canvas = document.getElementById('test-canvas');
+        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+        
+        if (!gl) {
+            log('WebGL not supported');
+            return;
+        }
+        
+        log('WebGL version: ' + gl.getParameter(gl.VERSION));
+        log('WebGL renderer: ' + gl.getParameter(gl.RENDERER));
+        
+        // Test 1: Create a simple white texture manually
+        log('\n--- Test 1: Manual white texture ---');
+        const tex1 = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex1);
+        const whitePixels = new Uint8Array([255, 255, 255, 255]);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, whitePixels);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        let err = gl.getError();
+        log('Manual 1x1 white texture creation error:', err, err === 0 ? 'OK' : 'ERROR');
+        
+        // Test 2: Use Phaser's TextureManager to create __WHITE
+        log('\n--- Test 2: Phaser TextureManager __WHITE ---');
+        const game = new Phaser.Game({
+            type: Phaser.HEADLESS,
+            width: 100,
+            height: 100,
+            scene: {
+                create: function() {
+                    log('HEADLESS scene create');
+                    const frame = this.textures.getFrame('__WHITE');
+                    log('__WHITE frame:', frame);
+                    if (frame && frame.glTexture) {
+                        log('frame.glTexture:', frame.glTexture);
+                        log('frame.glTexture.webGLTexture:', frame.glTexture.webGLTexture);
+                        log('frame.glTexture.width:', frame.glTexture.width);
+                        log('frame.glTexture.height:', frame.glTexture.height);
+                        log('frame.glTexture.pixels:', frame.glTexture.pixels);
+                    }
+                    game.destroy(true);
+                }
+            }
+        });
+        window.__phaserGame = game;
+    </script>
+</body>
+</html>

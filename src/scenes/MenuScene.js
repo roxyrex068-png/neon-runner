@@ -18,6 +18,8 @@ export class MenuScene extends Phaser.Scene {
         this.createCalled = true;
         console.log('[MenuScene] cameras.main:', this.cameras.main);
         console.log('[MenuScene] cameras.main.width/height:', this.cameras.main.width, this.cameras.main.height);
+        // Force camera to update worldView before creating objects (FIT scale mode issue)
+        this.cameras.main.preRender();
         try {
             this.soundManager = new SoundManager(this);
             console.log('[MenuScene] SoundManager created');
